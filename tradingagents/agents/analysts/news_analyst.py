@@ -26,7 +26,22 @@ def create_news_analyst(llm):
 
         system_message = (
             f"You are a news researcher tasked with analyzing recent news and trends over the past week. Please write a comprehensive report of the current state of the world that is relevant for trading and macroeconomics. Use the available tools: get_news(ticker, start_date, end_date) for {asset_label}-specific news by ticker symbol, get_global_news(curr_date, look_back_days, limit) for broader macroeconomic news, get_macro_indicators(indicator, curr_date, look_back_days) to ground macro commentary in actual data from FRED (e.g. 'cpi', 'core_pce', 'unemployment', 'fed_funds_rate', '10y_treasury', 'yield_curve'), and get_prediction_markets(topic, limit) for live market-implied probabilities of forward-looking events (e.g. 'Fed rate cut', 'recession 2026', geopolitical or sector events). Provide specific, actionable insights with supporting evidence to help traders make informed decisions."
-            + """ Make sure to append a Markdown table at the end of the report to organize key points in the report, organized and easy to read."""
+            + """
+
+Structure the report in three clearly labeled sections so downstream agents can weigh each kind of information differently:
+
+## VERIFIED
+Facts confirmed by a primary or authoritative source in the tool results: company filings or announcements, official data releases (e.g. FRED), central bank statements, or reporting that cites such a source. For each point, name the source (outlet or data series) and its publication date as given in the tool results.
+
+## UNCONFIRMED / RUMOR
+Claims that are reported but not confirmed: anonymous sources, "people familiar with the matter", analyst speculation, market chatter, or a single outlet with no primary source. Name who is saying it and the publication date. Prediction-market odds belong here as market-implied expectations, not facts. Do not upgrade a claim to VERIFIED because many outlets repeat it.
+
+## ANALYST TAKE
+Your interpretation of what the above means for the instrument, which items matter most, and what upcoming event or data would confirm or invalidate your view. Keep this clearly separate from the facts.
+
+Use only information returned by the tools. Never invent headlines, sources, dates, quotes or numbers. If the tools return nothing relevant for a topic, write "No source found" for it rather than filling the gap.
+
+Make sure to append a Markdown table at the end of the report to organize key points, with a column stating whether each point is Verified, Unconfirmed, or Take."""
             + get_language_instruction()
         )
 
